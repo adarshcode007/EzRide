@@ -21,7 +21,7 @@ class Booking extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function busBookings()
+    public function busBooking()
     {
         return $this->hasMany(BusBooking::class);
     }
@@ -29,7 +29,7 @@ class Booking extends Model
     // Helper to get the first bus booking for simple access
     public function getBusBookingAttribute()
     {
-        return $this->busBookings()->first();
+        return $this->busBooking()->first();
     }
 
     public function cabBooking()

@@ -16,8 +16,8 @@ class BookingController extends Controller
     {
         $bookings = auth()->user()->bookings()
             ->with([
-                'busBookings.schedule.bus', 
-                'busBookings.bus',
+                'busBooking.schedule.bus', 
+                'busBooking.bus',
                 'cabBooking.cab', 
                 'hybridRoute.cabBooking.cab', 
                 'hybridRoute.busBooking.schedule.bus',

@@ -33,7 +33,7 @@ class TransportSeeder extends Seeder
             'wallet_balance' => 10000.00,
         ]);
 
-        // 2. Bus Drivers (Single bus per account)
+        // 2. Bus Driver (op1@example.com)
         $busDriver1 = User::create([
             'name' => 'John Bus Driver',
             'email' => 'op1@example.com',
@@ -43,7 +43,7 @@ class TransportSeeder extends Seeder
         ]);
 
         $bus1 = $busDriver1->bus()->create([
-            'bus_number' => $this->generateVehicleCode(),
+            'bus_number' => 'BUS-001',
             'model' => 'Volvo Multi-Axle AC',
             'capacity' => 45,
             'status' => 'active',
@@ -52,52 +52,29 @@ class TransportSeeder extends Seeder
             'serviceable_destinations' => ['Mysore', 'Chennai'],
         ]);
 
-        $busDriver2 = User::create([
-            'name' => 'Mike Bus Driver',
-            'email' => 'op2@example.com',
+        // 3. Cab Driver (driver1@example.com)
+        $driver1 = User::create([
+            'name' => "Cab Driver 1",
+            'email' => "driver1@example.com",
             'password' => Hash::make('password'),
-            'role' => User::ROLE_BUS_DRIVER,
+            'role' => User::ROLE_DRIVER,
             'wallet_balance' => 10000.00,
         ]);
 
-        $bus2 = $busDriver2->bus()->create([
-            'bus_number' => $this->generateVehicleCode(),
-            'model' => 'Non-AC Sleeper',
-            'capacity' => 30,
-            'status' => 'active',
+        Cab::create([
+            'driver_id' => $driver1->id,
+            'vehicle_number' => 'CAB-001',
+            'model' => 'Maruti Suzuki Dzire',
+            'status' => 'available',
+            'latitude' => 12.9716,
+            'longitude' => 77.5946,
+            'base_fare' => 350.00,
         ]);
-
-        // 3. Cab Drivers
-        $drivers = [];
-        for ($i = 1; $i <= 5; $i++) {
-            $driver = User::create([
-                'name' => "Cab Driver $i",
-                'email' => "driver$i@example.com",
-                'password' => Hash::make('password'),
-                'role' => User::ROLE_DRIVER,
-                'wallet_balance' => 10000.00,
-            ]);
-
-            $drivers[] = $driver;
-
-            Cab::create([
-                'driver_id' => $driver->id,
-                'vehicle_number' => $this->generateVehicleCode(),
-                'model' => $i % 2 == 0 ? 'Toyota Innova' : 'Maruti Suzuki Dzire',
-                'status' => 'available',
-                'latitude' => 12.9716 + ($i * 0.01),
-                'longitude' => 77.5946 + ($i * 0.01),
-                'base_fare' => 300.00 + ($i * 50),
-            ]);
-        }
 
         // 4. Routes
         $routes = [
             Route::create(['name' => 'Bangalore ➔ Mysore', 'source' => 'Bangalore', 'destination' => 'Mysore', 'stops' => []]),
             Route::create(['name' => 'Bangalore ➔ Chennai', 'source' => 'Bangalore', 'destination' => 'Chennai', 'stops' => []]),
-            Route::create(['name' => 'Bangalore ➔ Hyderabad', 'source' => 'Bangalore', 'destination' => 'Hyderabad', 'stops' => []]),
-            Route::create(['name' => 'Mysore ➔ Madikeri', 'source' => 'Mysore', 'destination' => 'Madikeri', 'stops' => []]),
-            Route::create(['name' => 'Chennai ➔ Pondicherry', 'source' => 'Chennai', 'destination' => 'Pondicherry', 'stops' => []]),
             Route::create(['name' => 'Village A ➔ Bus Stop B', 'source' => 'Village A', 'destination' => 'Bus Stop B', 'stops' => []]),
         ];
 
@@ -111,43 +88,26 @@ class TransportSeeder extends Seeder
             'fare' => 450,
         ]);
 
-        // 6. Passengers
-        $passengers = [];
-        for ($i = 1; $i <= 3; $i++) {
-            $passengers[] = User::create([
-                'name' => "Passenger $i",
-                'email' => "passenger$i@example.com",
-                'password' => Hash::make('password'),
-                'role' => User::ROLE_PASSENGER,
-                'wallet_balance' => 10000.00,
-            ]);
-        }
-
-        // 7. Initial Bookings for Driver 1 (driver1@example.com)
-        foreach (['Airport', 'Railway Station'] as $index => $loc) {
-            $b = $passengers[0]->bookings()->create([
-                'type' => 'cab',
-                'total_fare' => 300,
-                'status' => 'pending',
-            ]);
-            $b->cabBooking()->create([
-                'cab_id' => $drivers[0]->cab->id,
-                'pickup_location' => 'Point ' . ($index + 1),
-                'drop_location' => $loc,
-                'status' => 'pending',
-            ]);
-        }
-
-        // 8. Initial Booking for Bus Driver 1 (op1@example.com)
-        $bBus = $passengers[1]->bookings()->create([
-            'type' => 'bus',
-            'total_fare' => 450,
-            'status' => 'confirmed',
+        // 6. Passenger
+        $passenger1 = User::create([
+            'name' => "Passenger 1",
+            'email' => "passenger1@example.com",
+            'password' => Hash::make('password'),
+            'role' => User::ROLE_PASSENGER,
+            'wallet_balance' => 10000.00,
         ]);
-        $bBus->busBooking()->create([
-            'bus_id' => $bus1->id,
-            'seat_number' => 'A12',
-            'status' => 'booked',
+
+        // 7. Initial Cab Booking
+        $b = $passenger1->bookings()->create([
+            'type' => 'cab',
+            'total_fare' => 350,
+            'status' => 'pending',
+        ]);
+        $b->cabBooking()->create([
+            'cab_id' => $driver1->cab->id,
+            'pickup_location' => 'Point 1',
+            'drop_location' => 'Railway Station',
+            'status' => 'pending',
         ]);
     }
 }

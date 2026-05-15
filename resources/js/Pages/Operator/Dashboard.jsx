@@ -101,8 +101,13 @@ export default function BusDriverDashboard({ auth, bus, ride_bookings }) {
         
         axios.post('/api/dashboard/availability', availForm).then(res => {
             setIsEditing(false);
-            router.reload({ only: ['bus'] });
             notify('Bus availability updated!');
+            router.reload({ 
+                only: ['bus'],
+                preserveScroll: true 
+            });
+        }).catch(err => {
+            notify('Failed to update availability', 'error');
         });
     };
 
