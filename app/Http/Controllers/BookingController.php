@@ -213,8 +213,9 @@ class BookingController extends Controller
         }
 
         // Check if bus has started
-        if (in_array($booking->type, ['bus', 'hybrid']) && $booking->busBooking) {
-            $bus = $booking->busBooking->schedule ? $booking->busBooking->schedule->bus : $booking->busBooking->bus;
+        if (in_array($booking->type, ['bus', 'hybrid']) && $booking->busBooking->isNotEmpty()) {
+            $firstBusBooking = $booking->busBooking->first();
+            $bus = $firstBusBooking->schedule ? $firstBusBooking->schedule->bus : $firstBusBooking->bus;
             if ($bus && $bus->status === 'started') {
                 return response()->json(['message' => 'Cannot cancel! The bus has already started its journey.'], 400);
             }

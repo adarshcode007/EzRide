@@ -55,6 +55,21 @@ export default function Dashboard({ auth }) {
         axios.get('/api/bookings').then(res => setBookings(res.data));
     };
 
+    const ongoingBookings = bookings.filter(b => {
+        const isCancelled = b.status === 'cancelled';
+        const isCompleted = b.status === 'completed';
+        if (isCancelled || isCompleted) return false;
+
+        const cabStarted = b.cab_booking && b.cab_booking.status === 'started';
+        const busBookingData = Array.isArray(b.bus_booking) ? b.bus_booking[0] : b.bus_booking;
+        const busObj = busBookingData?.schedule ? busBookingData.schedule.bus : busBookingData?.bus;
+        const busStarted = busObj && busObj.status === 'started';
+        
+        const hybridCabStarted = b.hybrid_route?.cab_booking && b.hybrid_route.cab_booking.status === 'started';
+        
+        return cabStarted || busStarted || hybridCabStarted;
+    });
+
     const handleSearch = (e) => {
         e.preventDefault();
         axios.post('/api/transport/search', searchForm).then(res => {
@@ -227,6 +242,58 @@ export default function Dashboard({ auth }) {
                         </div>
                     </div>
 
+                    {/* Ongoing Rides Section */}
+                    {ongoingBookings.length > 0 && (
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-lg font-black text-indigo-900 flex items-center uppercase tracking-tighter">
+                                    <span className="relative flex h-3 w-3 mr-3">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                                    </span>
+                                    Ongoing Rides ({ongoingBookings.length})
+                                </h3>
+                                <span className="text-[10px] font-black text-indigo-400 bg-indigo-50 px-3 py-1 rounded-full uppercase">Real-time Tracking Active</span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {ongoingBookings.map(b => {
+                                    const busBookingData = Array.isArray(b.bus_booking) ? b.bus_booking[0] : b.bus_booking;
+                                    const busObj = busBookingData?.schedule ? busBookingData.schedule.bus : busBookingData?.bus;
+                                    const busNumber = busObj?.bus_number;
+                                    const cabNumber = b.cab_booking?.cab?.vehicle_number || b.hybrid_route?.cab_booking?.cab?.vehicle_number;
+                                    
+                                    return (
+                                        <div key={b.id} className="bg-white p-5 rounded-2xl border-2 border-green-100 shadow-sm flex items-center justify-between group hover:border-green-300 transition-all">
+                                            <div className="flex items-center space-x-4">
+                                                <div className={`p-3 rounded-xl ${b.type === 'cab' ? 'bg-blue-100 text-blue-600' : 'bg-indigo-100 text-indigo-600'}`}>
+                                                    {b.type === 'cab' ? (
+                                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                    ) : (
+                                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{b.type} Trip</p>
+                                                    <p className="text-lg font-black text-gray-900 leading-tight">
+                                                        {b.type === 'bus' ? busNumber : (b.type === 'cab' ? cabNumber : 'Hybrid Journey')}
+                                                    </p>
+                                                    <p className="text-xs text-green-600 font-bold flex items-center mt-1">
+                                                        <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5 animate-pulse"></span>
+                                                        Journey in Progress
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs font-bold text-gray-400 uppercase">Paid</p>
+                                                <p className="text-lg font-black text-indigo-950">₹{b.total_fare}</p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
                     {message && (
                         <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm">
                             <p className="font-bold">Success</p>
@@ -396,7 +463,7 @@ export default function Dashboard({ auth }) {
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-gray-700 font-medium">
-                                                {b.type === 'bus' && (b.bus_booking?.schedule?.bus?.bus_number || 'Reserved Bus')}
+                                                {b.type === 'bus' && ((Array.isArray(b.bus_booking) ? b.bus_booking[0] : b.bus_booking)?.schedule?.bus?.bus_number || 'Reserved Bus')}
                                                 {b.type === 'cab' && (b.cab_booking?.cab?.vehicle_number || 'Pending Assignment')}
                                                 {b.type === 'hybrid' && 'Cab + Bus Transfer'}
                                             </td>
@@ -416,14 +483,16 @@ export default function Dashboard({ auth }) {
                                                     const cabCompleted = b.cab_booking && b.cab_booking.status === 'completed';
                                                     
                                                     // Bus progress check
-                                                    const busObj = b.bus_booking?.schedule ? b.bus_booking.schedule.bus : b.bus_booking?.bus;
+                                                    const busBookingData = Array.isArray(b.bus_booking) ? b.bus_booking[0] : b.bus_booking;
+                                                    const busObj = busBookingData?.schedule ? busBookingData.schedule.bus : busBookingData?.bus;
                                                     const busStarted = busObj && busObj.status === 'started';
                                                     // Bus booking itself can also have completed status
-                                                    const busBookingCompleted = b.bus_booking && b.bus_booking.status === 'completed';
+                                                    const busBookingCompleted = busBookingData && busBookingData.status === 'completed';
 
                                                     // Hybrid progress check
                                                     const hybridCabStarted = b.hybrid_route?.cab_booking && b.hybrid_route.cab_booking.status === 'started';
-                                                    const hybridBusObj = b.hybrid_route?.bus_booking?.schedule ? b.hybrid_route.bus_booking.schedule.bus : b.hybrid_route?.bus_booking?.bus;
+                                                    const hybridBusBookingData = Array.isArray(b.bus_booking) ? b.bus_booking[0] : b.bus_booking;
+                                                    const hybridBusObj = hybridBusBookingData?.schedule ? hybridBusBookingData.schedule.bus : hybridBusBookingData?.bus;
                                                     const hybridBusStarted = hybridBusObj && hybridBusObj.status === 'started';
 
                                                     if (isCancelled) return <span className="text-gray-400 text-xs italic">Cancelled</span>;

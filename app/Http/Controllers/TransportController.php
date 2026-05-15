@@ -146,8 +146,19 @@ class TransportController extends Controller
 
     public function getOptions()
     {
-        $sources = Route::distinct()->pluck('source');
-        $destinations = Route::distinct()->pluck('destination');
+        $defaultCities = collect(['Bangalore', 'Mysore', 'Chennai', 'Hyderabad', 'Madikeri', 'Pondicherry']);
+        
+        $sources = Route::distinct()->pluck('source')
+            ->merge($defaultCities)
+            ->unique()
+            ->sort()
+            ->values();
+
+        $destinations = Route::distinct()->pluck('destination')
+            ->merge($defaultCities)
+            ->unique()
+            ->sort()
+            ->values();
         
         $dates = [];
         for ($i = 0; $i < 7; $i++) {
