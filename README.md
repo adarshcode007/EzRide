@@ -1,6 +1,6 @@
-# TransConnect: Real-Time Cab & Bus Booking System
+# EzRide: Real-Time Cab & Bus Booking System
 
-TransConnect is a unified transportation platform designed to bridge the gap between rural and urban areas. It provides a seamless booking experience for direct buses, on-demand cabs, and intelligent hybrid routes.
+EzRide is a unified transportation platform designed to bridge the gap between rural and urban areas. It provides a seamless booking experience for direct buses, on-demand cabs, and intelligent hybrid routes.
 
 ## 🚀 Overview
 

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->decimal('wallet_balance', 10, 2)->default(10000.00);
+            $table->decimal('wallet_balance', 10, 2)->default(0.00);
         });
     }
 

@@ -51,7 +51,7 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
-            'wallet_balance' => 10000.00,
+            'wallet_balance' => $request->role === 'passenger' ? 2000.00 : 500.00,
         ]);
 
         if ($request->role === 'driver') {

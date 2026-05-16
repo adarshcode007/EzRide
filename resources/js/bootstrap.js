@@ -18,3 +18,16 @@ if (token) {
     console.error('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
 }
 
+/**
+ * Handle 419 (Page Expired) errors by reloading the page.
+ */
+window.axios.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response && error.response.status === 419) {
+            window.location.reload();
+        }
+        return Promise.reject(error);
+    }
+);
+

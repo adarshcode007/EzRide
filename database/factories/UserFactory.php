@@ -30,6 +30,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role' => 'passenger',
+            'wallet_balance' => 2000.00,
         ];
     }
 
@@ -37,6 +38,7 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'admin',
+            'wallet_balance' => 10000.00,
         ]);
     }
 
@@ -44,6 +46,7 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'driver',
+            'wallet_balance' => 500.00,
         ]);
     }
 
@@ -51,6 +54,7 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'operator',
+            'wallet_balance' => 500.00,
         ]);
     }
 

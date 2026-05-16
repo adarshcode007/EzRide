@@ -3,7 +3,7 @@ import { Link, Head } from '@inertiajs/react';
 export default function Welcome({ auth }) {
     return (
         <div className="bg-white text-gray-900 selection:bg-indigo-500 selection:text-white min-h-screen font-sans">
-            <Head title="Welcome to TransConnect" />
+            <Head title="Welcome to EzRide" />
             
             {/* Navigation */}
             <nav className="fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
@@ -13,7 +13,7 @@ export default function Welcome({ auth }) {
                             <div className="bg-indigo-600 p-2 rounded-lg">
                                 <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                             </div>
-                            <span className="text-2xl font-black tracking-tighter text-indigo-900">TransConnect</span>
+                            <span className="text-2xl font-black tracking-tighter text-indigo-900">EzRide</span>
                         </div>
                         <div className="flex items-center space-x-4">
                             {auth.user ? (
@@ -157,9 +157,9 @@ export default function Welcome({ auth }) {
                         <div className="bg-indigo-600 p-1 rounded-md">
                             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                         </div>
-                        <span className="text-xl font-black text-indigo-900 tracking-tight">TransConnect</span>
+                        <span className="text-xl font-black text-indigo-900 tracking-tight">EzRide</span>
                     </div>
-                    <p className="text-gray-500 text-sm">© 2026 TransConnect System. All rights reserved.</p>
+                    <p className="text-gray-500 text-sm">© 2026 EzRide System. All rights reserved.</p>
                 </div>
             </footer>
         </div>

@@ -77,11 +77,11 @@ class TransportController extends Controller
         $allBuses = $busResults->concat($coverageBuses);
 
         // 2. Fetch Cabs
-        $cabs = Cab::where(function($query) use ($source, $destination, $date) {
-                $query->where('status', 'available')
+        $cabs = Cab::where('status', 'available')
+            ->where(function($query) use ($source, $destination, $date) {
+                $query->where('current_location', $source)
                       ->orWhere(function($q) use ($source, $destination, $date) {
-                          $q->where('current_location', $source)
-                            ->whereJsonContains('serviceable_destinations', $destination)
+                          $q->whereJsonContains('serviceable_destinations', $destination)
                             ->whereDate('available_date', $date);
                       });
             })

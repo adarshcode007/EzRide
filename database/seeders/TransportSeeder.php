@@ -39,7 +39,7 @@ class TransportSeeder extends Seeder
             'email' => 'op1@example.com',
             'password' => Hash::make('password'),
             'role' => User::ROLE_BUS_DRIVER,
-            'wallet_balance' => 10000.00,
+            'wallet_balance' => 500.00,
         ]);
 
         $bus1 = $busDriver1->bus()->create([
@@ -58,7 +58,7 @@ class TransportSeeder extends Seeder
             'email' => "driver1@example.com",
             'password' => Hash::make('password'),
             'role' => User::ROLE_DRIVER,
-            'wallet_balance' => 10000.00,
+            'wallet_balance' => 500.00,
         ]);
 
         $cab1 = Cab::create([
@@ -79,7 +79,7 @@ class TransportSeeder extends Seeder
             'email' => "driver2@example.com",
             'password' => Hash::make('password'),
             'role' => User::ROLE_DRIVER,
-            'wallet_balance' => 10000.00,
+            'wallet_balance' => 500.00,
         ]);
 
         $cab2 = Cab::create([
@@ -129,7 +129,7 @@ class TransportSeeder extends Seeder
             'email' => "passenger1@example.com",
             'password' => Hash::make('password'),
             'role' => User::ROLE_PASSENGER,
-            'wallet_balance' => 10000.00,
+            'wallet_balance' => 2000.00,
         ]);
 
         // 7. Initial Cab Booking

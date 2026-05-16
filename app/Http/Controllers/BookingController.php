@@ -127,6 +127,8 @@ class BookingController extends Controller
                 'drop_location' => $request->destination,
             ]);
 
+            $cab->update(['status' => 'busy']);
+
             return response()->json(['message' => 'Cab request sent! Fare deducted: ₹' . $fare]);
         });
     }
@@ -176,6 +178,8 @@ class BookingController extends Controller
                 'drop_location' => $schedule->route->source,
                 'status' => 'assigned',
             ]);
+
+            $cab->update(['status' => 'busy']);
 
             foreach ($seats as $seat) {
                 $busBooking = $booking->busBooking()->create([
