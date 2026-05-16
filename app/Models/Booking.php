@@ -27,9 +27,9 @@ class Booking extends Model
     }
 
     // Helper to get the first bus booking for simple access
-    public function getBusBookingAttribute()
+    public function getFirstBusBookingAttribute()
     {
-        return $this->busBooking()->first();
+        return $this->busBooking->first();
     }
 
     public function cabBooking()

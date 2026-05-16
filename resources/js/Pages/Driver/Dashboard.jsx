@@ -61,16 +61,41 @@ export default function DriverDashboard({ auth, cab, ride_requests, active_rides
         setAvailForm({...availForm, serviceable_destinations: current});
     };
 
+    const [locationInterval, setLocationInterval] = useState(null);
+
     useEffect(() => {
-        const interval = setInterval(() => {
-            if (localCab && localCab.status === 'busy') {
-                const newLat = parseFloat(localCab.latitude) + (Math.random() - 0.5) * 0.001;
-                const newLng = parseFloat(localCab.longitude) + (Math.random() - 0.5) * 0.001;
-                setLocalCab({ ...localCab, latitude: newLat, longitude: newLng });
-            }
-        }, 5000);
-        return () => clearInterval(interval);
-    }, [localCab]);
+        const activeStartedRide = active_rides.find(r => r.status === 'started');
+        
+        if (activeStartedRide && !locationInterval) {
+            console.log('Starting GPS tracking for ride:', activeStartedRide.id);
+            const interval = setInterval(() => {
+                if ("geolocation" in navigator) {
+                    navigator.geolocation.getCurrentPosition((position) => {
+                        const { latitude, longitude, heading, speed } = position.coords;
+                        axios.post('/api/location/update', {
+                            ride_type: 'cab',
+                            ride_id: activeStartedRide.id,
+                            latitude,
+                            longitude,
+                            heading,
+                            speed
+                        }).catch(err => console.error('Location update failed:', err));
+                    }, (err) => console.error('Geolocation error:', err), {
+                        enableHighAccuracy: true
+                    });
+                }
+            }, 5000);
+            setLocationInterval(interval);
+        } else if (!activeStartedRide && locationInterval) {
+            console.log('Stopping GPS tracking');
+            clearInterval(locationInterval);
+            setLocationInterval(null);
+        }
+
+        return () => {
+            if (locationInterval) clearInterval(locationInterval);
+        };
+    }, [active_rides, locationInterval]);
 
     const handleAction = (id, action) => {
         axios.post(`/api/rides/${id}/${action}`).then(res => {

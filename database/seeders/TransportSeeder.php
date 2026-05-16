@@ -129,7 +129,7 @@ class TransportSeeder extends Seeder
             'email' => "passenger1@example.com",
             'password' => Hash::make('password'),
             'role' => User::ROLE_PASSENGER,
-            'wallet_balance' => 2000.00,
+            'wallet_balance' => 5000.00,
         ]);
 
         // 7. Initial Cab Booking

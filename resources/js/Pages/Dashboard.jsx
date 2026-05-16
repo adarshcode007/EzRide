@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Notification from '@/Components/Notification';
 import ConfirmationModal from '@/Components/ConfirmationModal';
+import RideMap from '@/Components/RideMap';
 
 export default function Dashboard({ auth }) {
     const [options, setOptions] = useState({ sources: [], destinations: [], dates: [] });
@@ -61,8 +62,11 @@ export default function Dashboard({ auth }) {
         if (isCancelled || isCompleted) return false;
 
         const cabStarted = b.cab_booking && b.cab_booking.status === 'started';
-        const busBookingData = Array.isArray(b.bus_booking) ? b.bus_booking[0] : b.bus_booking;
-        const busObj = busBookingData?.schedule ? busBookingData.schedule.bus : busBookingData?.bus;
+        const busBookingData = (Array.isArray(b.bus_booking) && b.bus_booking.length > 0) 
+            ? b.bus_booking[0] 
+            : (b.bus_booking || null);
+        
+        const busObj = busBookingData?.schedule?.bus || busBookingData?.bus || null;
         const busStarted = busObj && busObj.status === 'started';
         
         const hybridCabStarted = b.hybrid_route?.cab_booking && b.hybrid_route.cab_booking.status === 'started';
@@ -168,6 +172,58 @@ export default function Dashboard({ auth }) {
                 message={confirmModal.data ? `This will deduct ₹${confirmModal.data.totalFare} from your wallet balance. Do you want to proceed?` : ''}
                 confirmText="Yes, Book Now"
             />
+
+            {/* Live Tracking Section */}
+            {ongoingBookings.length > 0 && (
+                <div className="pt-12 pb-6">
+                    <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 space-y-4">
+                        <h3 className="text-lg font-black text-gray-900 uppercase tracking-tighter flex items-center">
+                            <span className="mr-2 animate-pulse text-red-600">●</span>
+                            Live Journey Tracking
+                        </h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            {ongoingBookings.map(b => {
+                                const busBookingData = (Array.isArray(b.bus_booking) && b.bus_booking.length > 0) 
+                                    ? b.bus_booking[0] 
+                                    : (b.bus_booking || null);
+
+                                const busObj = busBookingData?.schedule?.bus || busBookingData?.bus || null;
+
+                                const isCab = b.type === 'cab' || (b.type === 'hybrid' && b.cab_booking?.status === 'started');
+                                const isBus = b.type === 'bus' || (b.type === 'hybrid' && busObj?.status === 'started');
+
+                                const rideId = isCab ? b.cab_booking?.id : busObj?.id;
+
+                                if (!rideId) return null;
+
+                                return (
+                                    <div key={b.id} className="bg-white p-2 rounded-3xl shadow-lg border border-indigo-100 overflow-hidden">
+                                        <div className="p-4 flex justify-between items-center">
+                                            <div>
+                                                <span className={`text-[10px] font-black uppercase ${isCab ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700'} px-2 py-0.5 rounded mr-2`}>
+                                                    {isCab ? 'Cab' : 'Bus'}
+                                                </span>
+                                                <span className="text-sm font-black text-gray-800 uppercase tracking-tighter">
+                                                    {isCab ? (b.cab_booking?.cab?.vehicle_number) : (busObj?.bus_number)}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center text-xs font-bold text-gray-400">
+                                                <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                                Real-time Tracking
+                                            </div>
+                                        </div>
+                                        <RideMap 
+                                            rideType={isCab ? 'cab' : 'bus'} 
+                                            rideId={rideId} 
+                                        />
+                                    </div>
+                                );
+                            })}
+
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {seatSelector.show && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">

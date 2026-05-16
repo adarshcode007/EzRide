@@ -41,6 +41,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Location Tracking
+    Route::post('/api/location/update', [\App\Http\Controllers\LocationController::class, 'update']);
+    Route::get('/api/location/{type}/{id}', [\App\Http\Controllers\LocationController::class, 'getLatest']);
 });
 
 require __DIR__.'/auth.php';

@@ -134,6 +134,40 @@ export default function BusDriverDashboard({ auth, bus, ride_bookings }) {
         setAvailForm({...availForm, serviceable_destinations: current});
     };
 
+    const [locationInterval, setLocationInterval] = useState(null);
+
+    useEffect(() => {
+        if (bus?.status === 'started' && !locationInterval) {
+            console.log('Starting GPS tracking for bus:', bus.id);
+            const interval = setInterval(() => {
+                if ("geolocation" in navigator) {
+                    navigator.geolocation.getCurrentPosition((position) => {
+                        const { latitude, longitude, heading, speed } = position.coords;
+                        axios.post('/api/location/update', {
+                            ride_type: 'bus',
+                            ride_id: bus.id,
+                            latitude,
+                            longitude,
+                            heading,
+                            speed
+                        }).catch(err => console.error('Bus location update failed:', err));
+                    }, (err) => console.error('Geolocation error:', err), {
+                        enableHighAccuracy: true
+                    });
+                }
+            }, 10000);
+            setLocationInterval(interval);
+        } else if (bus?.status !== 'started' && locationInterval) {
+            console.log('Stopping Bus GPS tracking');
+            clearInterval(locationInterval);
+            setLocationInterval(null);
+        }
+
+        return () => {
+            if (locationInterval) clearInterval(locationInterval);
+        };
+    }, [bus, locationInterval]);
+
     const bookedSeatNumbers = ride_bookings.filter(rb => rb.status === 'booked').map(rb => parseInt(rb.seat_number));
 
     return (

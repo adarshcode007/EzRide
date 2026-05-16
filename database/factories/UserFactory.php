@@ -30,7 +30,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role' => 'passenger',
-            'wallet_balance' => 2000.00,
+            'wallet_balance' => 5000.00,
         ];
     }
 

@@ -26,9 +26,6 @@ class BookingController extends Controller
             ->latest()
             ->get();
 
-        // Append the virtual bus_booking attribute for frontend compatibility
-        $bookings->each->append('bus_booking');
-
         return response()->json($bookings);
     }
 

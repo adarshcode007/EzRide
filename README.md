@@ -1,6 +1,6 @@
 # EzRide: Real-Time Cab & Bus Booking System
 
-EzRide is a unified transportation platform designed to bridge the gap between rural and urban areas. It provides a seamless booking experience for direct buses, on-demand cabs, and intelligent hybrid routes.
+EzRide is a unified transportation platform designed to bridge the gap between rural and urban areas. It provides a seamless booking experience for direct buses, on-demand cabs, and intelligent hybrid routes, featuring real-time GPS tracking and live map visualization.
 
 ## 🚀 Overview
 
@@ -10,80 +10,65 @@ The system addresses transportation connectivity by allowing users to find the b
 
 ## 🏗️ System Architecture
 
-- **Framework:** Laravel 11
+- **Backend:** Laravel 11 / PHP 8.2+
+- **Real-Time Layer:** Laravel Reverb (WebSocket Server) + Laravel Echo
 - **Frontend:** React (Inertia.js) + Tailwind CSS
+- **Maps:** Google Maps JavaScript API (Advanced Markers)
 - **Database:** SQLite (Local Dev) / PostgreSQL (Production)
 - **State Management:** React Hooks
-- **Communication:** Axios (with CSRF protection)
+- **Communication:** Axios (with CSRF hardening & auto-refresh)
+
+---
+
+## ✨ Key Features
+
+### 📍 Real-Time Journey Tracking
+- **Live Maps:** Passengers can track their active rides in real-time using an integrated Google Maps view.
+- **GPS Synchronization:** Drivers share their live coordinates automatically once a trip starts.
+- **Instant Updates:** Ride status changes and vehicle movements are broadcasted instantly via WebSockets (Reverb).
+
+### 💳 Integrated Wallet & Incentives
+- **Signup Bonus:** New Passengers receive **₹5,000** automatically upon registration.
+- **Driver Wallet:** Drivers start with **₹500** and receive instant payouts upon trip completion.
+- **Seamless Payments:** One-click booking with automatic deductions and instant refunds for cancellations.
+
+### 🚌 Multi-Modal Transportation
+- **Unified Search:** Search for buses and cabs by source, destination, and date.
+- **Hybrid Routing:** Smart suggestions for multi-leg journeys when direct transport is unavailable.
+- **Interactive Seat Maps:** Real-time bus seat occupancy and selection.
 
 ---
 
 ## 👥 User Roles & Dashboards
 
 ### 1. Passenger Dashboard
-The central hub for travelers to manage their journeys.
-- **Unified Search:** Search for buses and cabs by source, destination, and date.
-- **Seat Selection:** Interactive seat map for bus bookings with real-time occupancy.
-- **Hybrid Booking:** One-click booking for multi-modal trips.
-- **Wallet System:** Integrated wallet for seamless payments and instant refunds on cancellation.
-- **Booking History:** Track status (Pending, Confirmed, Started, Completed, Cancelled).
+- **Live Journey Tracking:** A dedicated section appears automatically when a ride is "Started".
+- **Unified Search:** Real-time filtering (Busy cabs are automatically excluded from search results).
+- **Booking Management:** Track and cancel bookings with real-time status updates.
 
-### 2. Bus Operator (Driver) Dashboard
-Focuses on vehicle management and passenger logistics.
-- **Availability Management:** Set starting location, serviceable destinations, and available dates.
-- **Live Seat Map:** Visual representation of bus occupancy to monitor bookings.
-- **Trip Lifecycle:** "Start Trip" to lock bookings and "End Trip" to process payouts.
-- **Earnings Wallet:** Track revenue from completed journeys.
+### 2. Bus Operator Dashboard
+- **Trip Lifecycle:** "Start Trip" activates GPS tracking and locks bookings.
+- **Live Seat Map:** Monitor passenger occupancy in real-time.
+- **Earnings:** Track revenue and process trip completions.
 
 ### 3. Cab Driver Dashboard
-Real-time request management for on-demand rides.
-- **Ride Requests:** Accept or reject incoming passenger requests.
-- **Active Rides:** Manage current trip progress (Assigned -> Started -> Completed).
-- **Location Sync:** Update availability status for nearby passenger searches.
-- **Automatic Payouts:** Fares are instantly added to the driver wallet upon ride completion.
-
-### 4. Admin Dashboard
-System-wide oversight and analytics.
-- **User Overview:** Monitor passenger and driver growth.
-- **Global Stats:** Track total bookings, active vehicles, and system-wide revenue.
-- **Activity Monitoring:** View recent bookings and system status.
-
----
-
-## 🔄 Core Application Flows
-
-### Direct Bus Booking
-1. Passenger searches for a route.
-2. Selects a bus and opens the interactive **Seat Selector**.
-3. Picks seats and confirms booking.
-4. Wallet balance is deducted, and seats are marked as occupied in the Operator dashboard.
-
-### On-Demand Cab Booking
-1. Passenger searches for a location where no bus is scheduled.
-2. Nearby available cabs are displayed with fare estimates.
-3. Passenger requests a cab; the driver receives a notification in their dashboard.
-4. Upon acceptance, the ride is assigned.
-
-### Intelligent Hybrid Flow
-1. **Detection:** System detects no direct bus from Source A to Destination C.
-2. **Pathfinding:** Finds a Hub B that has a bus to C and a cab available from A to B.
-3. **Combined Booking:** Passenger books both. The system creates a Cab Booking for the first leg and a Bus Booking for the second leg.
-4. **Coordination:** Both drivers are notified of their respective parts of the journey.
+- **Ride Requests:** Real-time notifications for incoming passenger requests.
+- **GPS Toggle:** Automated location broadcasting while a ride is active.
+- **Quick Actions:** Managed through a responsive interface (Accept -> Start -> End).
 
 ---
 
 ## 🛠️ Technical Implementation Details
 
-### CSRF & Security
-- The application uses a custom-configured Axios instance to handle Laravel's CSRF protection.
-- Meta tags in the root `app.blade.php` sync security tokens with the React frontend.
+### CSRF & Session Hardening
+- **Extended Sessions:** Session lifetime increased to **1 week (10080 minutes)** to prevent frequent "419 Page Expired" errors.
+- **Axios Interceptor:** A custom frontend interceptor automatically reloads the page on 419 errors to silently refresh CSRF tokens.
+- **Cookie Security:** Defaults optimized for local development (`SESSION_SECURE_COOKIE=false`).
 
-### Session Management
-- Configured to use `file` based sessions to ensure stability during database migrations and seeder updates.
-
-### Relationships
-- **Booking Model:** Polymorphic-style handling of Bus, Cab, and Hybrid types.
-- **BusBooking:** Supports multi-seat reservations linked to a single parent booking.
+### Real-Time Infrastructure
+- **Laravel Reverb:** High-performance WebSocket server configured for 127.0.0.1 binding.
+- **Private Channels:** Cab tracking uses authenticated private channels to ensure only the assigned passenger and driver see the location.
+- **Public Channels:** Bus tracking uses public trip-specific channels for all booked passengers.
 
 ---
 
@@ -99,14 +84,25 @@ System-wide oversight and analytics.
    cp .env.example .env
    php artisan key:generate
    ```
+   **Important:** Add your Google Maps Key to `.env`:
+   ```env
+   VITE_GOOGLE_MAPS_API_KEY=your_key_here
+   ```
+
 3. **Database Initialization:**
    ```bash
    php artisan migrate:fresh --seed --seeder=TransportSeeder
    ```
-4. **Run the Application:**
+
+4. **Start Background Services:**
+   You need **three** terminal windows running:
+   - **App:** `php artisan serve`
+   - **Real-time:** `php artisan reverb:start`
+   - **Queue:** `php artisan queue:work`
+
+5. **Build Assets:**
    ```bash
-   php artisan serve
-   npm run dev
+   npm run build # Or npm run dev
    ```
 
 ---
