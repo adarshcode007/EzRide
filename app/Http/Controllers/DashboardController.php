@@ -37,7 +37,7 @@ class DashboardController extends Controller
                 'cab' => $cab,
                 'ride_requests' => $cab ? CabBooking::where('cab_id', $cab->id)->where('status', 'pending')->with('booking.user')->latest()->get() : [],
                 'active_rides' => $cab ? CabBooking::where('cab_id', $cab->id)->whereIn('status', ['assigned', 'started'])->with('booking.user')->latest()->get() : [],
-                'ride_history' => $cab ? CabBooking::where('cab_id', $cab->id)->where('status', 'completed')->with('booking.user')->latest()->take(5)->get() : [],
+                'ride_history' => $cab ? CabBooking::where('cab_id', $cab->id)->whereIn('status', ['assigned', 'started', 'completed'])->with('booking.user')->orderBy('updated_at', 'desc')->take(10)->get() : [],
             ]);
         }
 
@@ -64,12 +64,28 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard');
     }
 
+    public function search()
+    {
+        return Inertia::render('Passenger/Search');
+    }
+
+    public function active()
+    {
+        return Inertia::render('Passenger/ActiveRides');
+    }
+
+    public function history()
+    {
+        return Inertia::render('Passenger/History');
+    }
+
     public function updateAvailability(Request $request)
     {
         $validated = $request->validate([
-            'current_location' => 'required|string',
-            'serviceable_destinations' => 'required|array',
-            'available_date' => 'required|date',
+            'current_location' => 'nullable|string',
+            'serviceable_destinations' => 'nullable|array',
+            'available_date' => 'nullable|date',
+            'status' => 'required|string|in:available,active,offline',
         ]);
 
         $user = auth()->user();

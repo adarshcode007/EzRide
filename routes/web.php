@@ -17,6 +17,11 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
+    // Passenger Sub-routes
+    Route::get('/bookings/search', [DashboardController::class, 'search'])->name('passenger.search');
+    Route::get('/bookings/active', [DashboardController::class, 'active'])->name('passenger.active');
+    Route::get('/bookings/history', [DashboardController::class, 'history'])->name('passenger.history');
+    
     // Transport Search & Options
     Route::get('/api/transport/options', [TransportController::class, 'getOptions']);
     Route::post('/api/transport/search', [TransportController::class, 'search']);

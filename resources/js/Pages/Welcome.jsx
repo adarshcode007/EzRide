@@ -1,8 +1,9 @@
 import { Link, Head } from '@inertiajs/react';
+import Footer from '@/Components/Footer';
 
 export default function Welcome({ auth }) {
     return (
-        <div className="bg-white text-gray-900 selection:bg-indigo-500 selection:text-white min-h-screen font-sans">
+        <div className="bg-white text-gray-900 selection:bg-indigo-500 selection:text-white min-h-screen font-sans flex flex-col">
             <Head title="Welcome to EzRide" />
             
             {/* Navigation */}
@@ -30,7 +31,7 @@ export default function Welcome({ auth }) {
             </nav>
 
             {/* Hero Section */}
-            <main>
+            <main className="flex-grow">
                 <div className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                         <div className="text-center">
@@ -150,18 +151,7 @@ export default function Welcome({ auth }) {
                 </div>
             </main>
 
-            {/* Footer */}
-            <footer className="bg-gray-50 py-12 border-t border-gray-100">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                    <div className="flex justify-center items-center space-x-2 mb-4">
-                        <div className="bg-indigo-600 p-1 rounded-md">
-                            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        </div>
-                        <span className="text-xl font-black text-indigo-900 tracking-tight">EzRide</span>
-                    </div>
-                    <p className="text-gray-500 text-sm">© 2026 EzRide System. All rights reserved.</p>
-                </div>
-            </footer>
+            <Footer />
         </div>
     );
 }

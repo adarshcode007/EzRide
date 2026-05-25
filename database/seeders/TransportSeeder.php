@@ -140,7 +140,7 @@ class TransportSeeder extends Seeder
         ]);
         $b->cabBooking()->create([
             'cab_id' => $cab1->id,
-            'pickup_location' => 'Point 1',
+            'pickup_location' => 'Indiranagar, Bangalore',
             'drop_location' => 'Railway Station',
             'status' => 'pending',
         ]);

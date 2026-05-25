@@ -52,8 +52,11 @@ class TransportController extends Controller
             ];
         });
 
-        // Add coverage-based buses (Exclude 'started' rides)
-        $coverageBuses = Bus::where('current_location', $source)
+        // Add coverage-based buses (Exclude 'started' rides and buses already in scheduled results)
+        $scheduledBusIds = $busResults->pluck('bus_id')->toArray();
+        
+        $coverageBuses = Bus::whereNotIn('id', $scheduledBusIds)
+            ->where('current_location', $source)
             ->whereJsonContains('serviceable_destinations', $destination)
             ->whereDate('available_date', $date)
             ->where('status', 'active')
@@ -78,6 +81,9 @@ class TransportController extends Controller
 
         // 2. Fetch Cabs
         $cabs = Cab::where('status', 'available')
+            ->whereDoesntHave('cabBookings', function($q) {
+                $q->whereIn('status', ['pending', 'assigned', 'started']);
+            })
             ->where(function($query) use ($source, $destination, $date) {
                 $query->where('current_location', $source)
                       ->orWhere(function($q) use ($source, $destination, $date) {

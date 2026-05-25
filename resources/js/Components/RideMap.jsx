@@ -35,9 +35,14 @@ export default function RideMap({ rideType, rideId, initialLocation }) {
     // Synchronize location updates with the map marker
     useEffect(() => {
         if (location && googleMapRef.current && markerRef.current) {
-            const newPos = { lat: parseFloat(location.latitude), lng: parseFloat(location.longitude) };
-            markerRef.current.position = newPos;
-            googleMapRef.current.panTo(newPos);
+            const lat = parseFloat(location.latitude);
+            const lng = parseFloat(location.longitude);
+
+            if (!isNaN(lat) && !isNaN(lng)) {
+                const newPos = { lat, lng };
+                markerRef.current.position = newPos;
+                googleMapRef.current.panTo(newPos);
+            }
         }
     }, [location]);
 

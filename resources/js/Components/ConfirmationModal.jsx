@@ -9,7 +9,8 @@ export default function ConfirmationModal({
     title = 'Confirm Action', 
     message = 'Are you sure you want to proceed?',
     confirmText = 'Proceed',
-    cancelText = 'Cancel'
+    cancelText = 'Cancel',
+    disabled = false
 }) {
     return (
         <Modal show={show} onClose={onClose} maxWidth="md">
@@ -21,10 +22,10 @@ export default function ConfirmationModal({
                     {message}
                 </p>
                 <div className="flex justify-end space-x-3">
-                    <SecondaryButton onClick={onClose} className="rounded-xl">
+                    <SecondaryButton onClick={onClose} disabled={disabled} className="rounded-xl">
                         {cancelText}
                     </SecondaryButton>
-                    <PrimaryButton onClick={onConfirm} className="bg-indigo-600 hover:bg-indigo-700 rounded-xl">
+                    <PrimaryButton onClick={onConfirm} disabled={disabled} className="bg-indigo-600 hover:bg-indigo-700 rounded-xl">
                         {confirmText}
                     </PrimaryButton>
                 </div>
